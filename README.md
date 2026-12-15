@@ -1,430 +1,319 @@
-# 🔬 CodeAutoSpy - AI-Powered CI/CD Failure Auto-Fix Agent
+🔬 CodeAutoSpy – AI-Powered CI/CD Failure Detection & Auto-Fix Agent
 
-<div align="center">
+<div align="center">"CodeAutoSpy" (https://img.shields.io/badge/CodeAutoSpy-AI%20DevOps%20Agent-blueviolet?style=for-the-badge&logo=robot)
 
-![CodeAutoSpy](https://img.shields.io/badge/CodeAutoSpy-AI%20Agent-blueviolet?style=for-the-badge&logo=robot)
-[![Node.js](https://img.shields.io/badge/Node.js-18+-green?style=flat-square&logo=node.js)](https://nodejs.org/)
-[![Gemini AI](https://img.shields.io/badge/Gemini%202.5-AI-blue?style=flat-square&logo=google)](https://ai.google.dev/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-316192?style=flat-square&logo=postgresql)](https://postgresql.org/)
-[![Redis](https://img.shields.io/badge/Redis-Queue-DC382D?style=flat-square&logo=redis)](https://redis.io/)
+""Node.js" (https://img.shields.io/badge/Node.js-18+-green?style=flat-square&logo=node.js)" (https://nodejs.org/)
+""Express" (https://img.shields.io/badge/Express.js-Backend-black?style=flat-square&logo=express)" (https://expressjs.com/)
+""Gemini" (https://img.shields.io/badge/Google%20Gemini-AI-blue?style=flat-square&logo=google)" (https://ai.google.dev/)
+""PostgreSQL" (https://img.shields.io/badge/PostgreSQL-pgvector-316192?style=flat-square&logo=postgresql)" (https://postgresql.org/)
+""Redis" (https://img.shields.io/badge/Redis-Bull%20Queue-DC382D?style=flat-square&logo=redis)" (https://redis.io/)
+""Docker" (https://img.shields.io/badge/Docker-Containerized-2496ED?style=flat-square&logo=docker)" (https://docker.com/)
 
-**Automatically diagnose and fix CI/CD build failures using Google Gemini AI** 🚀
+Detect. Analyze. Fix. Automate.
 
-*Push broken code → CI fails → AI fixes it → PR created → All in under 2 minutes!*
+An AI-powered system that detects GitHub Actions failures, analyzes error logs, retrieves similar historical failures, generates code fixes, and creates GitHub Pull Requests for developer review.
 
-</div>
+</div>---
 
----
+📌 Overview
 
-## 📋 Table of Contents
+CodeAutoSpy is an AI-powered CI/CD failure detection and automated fixing system designed to reduce repetitive debugging work.
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Architecture](#-architecture)
-- [Tech Stack](#-tech-stack)
-- [Quick Start](#-quick-start)
-- [Configuration](#-configuration)
-- [How It Works](#-how-it-works)
-- [API Endpoints](#-api-endpoints)
-- [Supported Languages](#-supported-languages)
-- [Safety Features](#-safety-features)
-- [Project Structure](#-project-structure)
+When a GitHub Actions workflow fails, developers usually need to inspect logs, identify the root cause, locate the affected code, implement a fix, and rerun the pipeline.
 
----
+CodeAutoSpy automates this workflow using AI, vector similarity search, asynchronous job processing, and GitHub API integration.
 
-## 🎯 Overview
+Instead of manually investigating every failure, developers receive AI-generated fixes through GitHub Pull Requests.
 
-**CodeAutoSpy** is an intelligent, autonomous agent that monitors GitHub CI/CD pipelines, automatically diagnoses build failures, and creates Pull Requests with AI-generated fixes. It acts as a "self-healing" system for your codebase.
+🎯 Problem & Solution
 
-### The Problem It Solves
-
-| Problem | Solution |
-|---------|----------|
-| Developers spend 15-30% of time debugging CI failures | Automatic detection and fixing |
-| Simple syntax errors block deployments | AI understands context and fixes instantly |
-| Build failures at night go unnoticed | 24/7 monitoring with Discord/Slack alerts |
-| Repetitive errors waste developer time | Pattern recognition and automated fixes |
+Problem| CodeAutoSpy Solution
+Manual CI/CD log inspection| Automated error extraction and analysis
+Repeated pipeline failures| Historical failure similarity search
+Time-consuming debugging| AI-generated code fix suggestions
+Manual branch and PR creation| Automated GitHub Pull Requests
+Delayed failure notifications| Discord notifications
+Repeated debugging effort| Persistent failure and fix memory
 
 ---
 
-## ✨ Features
+✨ Key Features
 
-### Core Features
-- 🔍 **Intelligent Log Analysis** - AI-powered parsing to identify exact error locations
-- 🛠️ **Automated Code Fixes** - Generates minimal, surgical fixes for common errors
-- 🚀 **Automatic PR Creation** - Creates well-documented Pull Requests with fixes
-- 📢 **Real-time Notifications** - Discord and Slack integration for instant alerts
-
-### Safety Features
-- 🛡️ **Rate Limiting** - Prevents infinite fix loops (configurable per repo)
-- 📊 **Confidence Scoring** - Only auto-fixes high-confidence cases
-- 🔒 **Protected Paths** - Never modifies sensitive files (.env, configs, etc.)
-
-### Multi-Language Support
-- JavaScript/TypeScript, Python, Java, C/C++, Go, Rust, Docker
+- 🔍 Automated Failure Detection – Monitors GitHub Actions through webhooks.
+- 🧠 AI-Powered Log Analysis – Extracts relevant errors and identifies potential root causes.
+- 🔎 Vector Similarity Search – Finds similar historical failures and previously accepted fixes.
+- 🛠️ AI Fix Generation – Generates code modifications using an LLM.
+- 🚀 Automated PR Creation – Creates GitHub branches, commits, and Pull Requests.
+- 📢 Discord Notifications – Notifies developers about detected failures and generated fixes.
+- ⚡ Asynchronous Processing – Uses Redis and Bull Queue to process failures in the background.
+- 🗃️ Persistent Fix Memory – Stores failure patterns and accepted fixes for future retrieval.
+- 🛡️ Safe Automation – Supports duplicate prevention, confidence-based decisions, and controlled fix attempts.
 
 ---
 
-## 🏗️ Architecture
+🏗️ System Architecture
 
-```
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                              GITHUB                                          │
-│  ┌─────────────┐    ┌─────────────┐    ┌─────────────┐                      │
-│  │   Push      │───▶│  CI/CD Run  │───▶│  Failure!   │                      │
-│  │   Code      │    │  (Actions)  │    │  Webhook    │                      │
-│  └─────────────┘    └─────────────┘    └──────┬──────┘                      │
-└────────────────────────────────────────────────┼────────────────────────────┘
-                                                 │
-                                                 ▼
-┌─────────────────────────────────────────────────────────────────────────────┐
-│                           CODEAUTOSPY SERVER                                 │
-│                                                                              │
-│  ┌──────────────────┐                                                        │
-│  │  Webhook Handler │◀─────── GitHub POST /webhooks/github                   │
-│  │  (Express.js)    │                                                        │
-│  └────────┬─────────┘                                                        │
-│           │                                                                  │
-│           ▼                                                                  │
-│  ┌──────────────────┐         ┌──────────────────┐                          │
-│  │   Bull Queue     │────────▶│     Redis        │                          │
-│  │   (Job Queue)    │         │   (Job Storage)  │                          │
-│  └────────┬─────────┘         └──────────────────┘                          │
-│           │                                                                  │
-│           ▼                                                                  │
-│  ┌──────────────────────────────────────────────────────────────────┐       │
-│  │                        AI AGENT PIPELINE                          │       │
-│  │                                                                   │       │
-│  │  ┌─────────┐    ┌───────────┐    ┌─────────┐    ┌──────────┐    │       │
-│  │  │ SCOUT   │───▶│ RETRIEVER │───▶│ SURGEON │───▶│ OPERATOR │    │       │
-│  │  │         │    │           │    │         │    │          │    │       │
-│  │  │Analyze  │    │Fetch Code │    │Generate │    │Create PR │    │       │
-│  │  │Logs     │    │from GitHub│    │AI Fix   │    │on GitHub │    │       │
-│  │  └─────────┘    └───────────┘    └─────────┘    └──────────┘    │       │
-│  │                           │                                       │       │
-│  │                           ▼                                       │       │
-│  │                  ┌─────────────────┐                             │       │
-│  │                  │   Gemini AI     │                             │       │
-│  │                  │  (gemini-2.5)   │                             │       │
-│  │                  └─────────────────┘                             │       │
-│  └──────────────────────────────────────────────────────────────────┘       │
-│           │                                                                  │
-│           ▼                                                                  │
-│  ┌──────────────────┐         ┌──────────────────┐                          │
-│  │   PostgreSQL     │         │   Notifications   │                          │
-│  │   (Prisma ORM)   │         │  Discord/Slack    │                          │
-│  └──────────────────┘         └──────────────────┘                          │
-│                                                                              │
-└─────────────────────────────────────────────────────────────────────────────┘
-```
-
-### 🤖 The 4 AI Agents
-
-| Agent | Purpose | Technology |
-|-------|---------|------------|
-| **Scout** 🔍 | Analyzes build logs, identifies failing file/line | Regex + Gemini AI |
-| **Retriever** 📥 | Fetches source code and context from GitHub | GitHub API |
-| **Surgeon** 🔧 | Generates code fixes using AI | Gemini 2.5 Flash |
-| **Operator** 🚀 | Creates PRs or Issues on GitHub | GitHub API |
+flowchart TD
+    A["Developer Pushes Code"] --> B["GitHub Actions"]
+    B --> C{"Workflow Status"}
+    C -->|Failed| D["GitHub Webhook"]
+    D --> E["Express.js Webhook Handler"]
+    E --> F["Bull Queue + Redis"]
+    F --> G["Failure Log Extraction"]
+    G --> H["Error Analysis"]
+    H --> I["Generate Error Embedding"]
+    I --> J["PostgreSQL + pgvector"]
+    J --> K["Retrieve Similar Failures"]
+    K --> L["LLM Fix Generation"]
+    L --> M["Fix Validation"]
+    M --> N["GitHub API / Octokit"]
+    N --> O["Create Pull Request"]
+    O --> P["Discord Notification"]
+    P --> Q["Developer Review"]
+    Q --> R["Accepted Fix Memory"]
 
 ---
 
-## 🛠️ Tech Stack
+🤖 AI Processing Pipeline
 
-### Backend
-| Technology | Purpose |
-|------------|---------|
-| **Node.js 18+** | Runtime environment |
-| **Express.js** | Web server framework |
-| **ES Modules** | Modern JavaScript modules |
+CodeAutoSpy follows a multi-stage processing pipeline.
 
-### AI/ML
-| Technology | Purpose |
-|------------|---------|
-| **Google Gemini AI** | Code analysis and fix generation |
-| **gemini-2.5-flash** | Fast model for analysis and fixes |
+Stage| Responsibility
+1. Detection| Receives GitHub Actions failure events through webhooks.
+2. Extraction| Extracts relevant error messages instead of processing unnecessary log content.
+3. Embedding| Converts error information into vector embeddings using "nomic-embed-text".
+4. Retrieval| Searches PostgreSQL pgvector for similar historical failures and fixes.
+5. Generation| Uses an LLM to analyze the error and generate a suggested code fix.
+6. PR Creation| Uses GitHub API and Octokit to create branches, commits, and Pull Requests.
+7. Learning| Stores accepted fixes as reusable failure-resolution memory.
 
-### Database & Queue
-| Technology | Purpose |
-|------------|---------|
-| **PostgreSQL** | Primary database |
-| **Prisma ORM** | Database access layer |
-| **Redis** | Job queue backend |
-| **Bull** | Redis-based job queue |
+🧠 AI & Retrieval Workflow
 
-### Integrations
-| Technology | Purpose |
-|------------|---------|
-| **GitHub API (Octokit)** | Fetch logs, create PRs, manage branches |
-| **Discord Webhook** | Real-time notifications |
-| **Slack Webhook** | Team notifications |
+The system combines semantic retrieval with LLM-based code generation.
 
-### Infrastructure
-| Technology | Purpose |
-|------------|---------|
-| **Docker** | Containerization |
-| **Docker Compose** | Multi-container orchestration |
-| **ngrok** | Local tunnel for webhook testing |
+1. Extract the relevant error message from the failed workflow.
+2. Generate an embedding for the error using "nomic-embed-text".
+3. Perform vector similarity search in PostgreSQL using pgvector.
+4. Retrieve relevant historical failures and their accepted fixes.
+5. Provide the error context, source code, and retrieved examples to the LLM.
+6. Generate a structured fix suggestion.
+7. Process the response and prepare the GitHub Pull Request.
+8. Store accepted fixes for future retrieval.
 
 ---
 
-## 🚀 Quick Start
+🧰 Technology Stack
 
-### Prerequisites
+Backend Development
+
+Technology| Purpose
+Node.js| Backend runtime
+Express.js| REST API and webhook handling
+JavaScript| Application development
+Prisma ORM| Database operations
+Octokit| GitHub API integration
+
+AI & Machine Learning
+
+Technology| Purpose
+Google Gemini API| AI-based failure analysis and fix generation
+Ollama| Local LLM experimentation and inference
+DeepSeek-Coder| Code generation and debugging assistance
+nomic-embed-text| Text embedding generation
+Vector Similarity Search| Retrieval of similar failures and fixes
+Prompt Engineering| Structured AI responses
+
+Database & Background Processing
+
+Technology| Purpose
+PostgreSQL| Persistent application data
+pgvector| Vector storage and similarity search
+Redis| Background job storage
+Bull Queue| Asynchronous job processing
+Prisma| Database schema and ORM
+
+Frontend & Infrastructure
+
+Technology| Purpose
+React.js| Monitoring dashboard
+Vite| Frontend development
+Docker| Containerization
+Docker Compose| Service orchestration
+GitHub Actions| CI/CD workflow integration
+Discord Webhooks| Failure and fix notifications
+
+---
+
+⚙️ How It Works
+
+Step 1 – Failure Detection
+
+A developer pushes code to GitHub. GitHub Actions executes the configured workflow. If the workflow fails, GitHub sends a webhook event to CodeAutoSpy.
+
+Step 2 – Background Processing
+
+The Express.js webhook handler receives the event and adds a processing job to Bull Queue, backed by Redis.
+
+Step 3 – Error Extraction
+
+The system retrieves the relevant failure logs and extracts the actual error message to avoid processing unnecessary log data.
+
+Step 4 – Historical Failure Retrieval
+
+The error is converted into an embedding using "nomic-embed-text". PostgreSQL pgvector searches for semantically similar failures and previously accepted fixes.
+
+Step 5 – AI-Based Fix Generation
+
+The retrieved context and relevant source code are provided to the configured LLM to generate a potential code fix.
+
+Step 6 – GitHub Pull Request
+
+The backend uses Octokit to create a branch, commit the proposed changes, and open a Pull Request for developer review.
+
+Step 7 – Fix Memory
+
+When a generated Pull Request is merged, the system records its accepted status and associated fix information for future retrieval.
+
+---
+
+🛡️ Reliability & Safety Mechanisms
+
+Mechanism| Purpose
+Asynchronous Job Processing| Prevents long-running AI operations from blocking webhook handling
+Job Lock Management| Handles long-running background tasks
+Duplicate PR Prevention| Avoids creating multiple Pull Requests for the same failure
+Structured AI Responses| Helps process generated fixes consistently
+Retry Handling| Manages temporary processing failures
+Fix Memory| Reuses previously accepted solutions
+Developer Review| Keeps the final code change reviewable through Pull Requests
+
+---
+
+📊 Project Impact
+
+- Approximately 40% reduction in manual debugging effort in the project evaluation.
+- Automated failure detection and error analysis.
+- Semantic retrieval of previously encountered failures.
+- AI-generated code fix suggestions.
+- Automated GitHub Pull Request creation.
+- Reusable knowledge through accepted-fix memory.
+
+Impact figures represent the project's observed evaluation, not a universal production benchmark.
+
+---
+
+🧪 Technical Challenge & Solution
+
+Challenge: Duplicate Pull Requests caused by long-running AI operations
+
+During development, local LLM inference on a laptop CPU sometimes exceeded Bull Queue's default 30-second job lock duration.
+
+This caused jobs to be considered stalled and retried, potentially generating duplicate Pull Requests.
+
+Solution:
+
+- Increased the Bull Queue lock duration.
+- Configured appropriate Ollama inference timeouts.
+- Added idempotency checks using existing FixAttempt records.
+- Prevented duplicate fix attempts for the same failure.
+
+This improved the reliability of long-running AI processing.
+
+---
+
+📁 Project Structure
+
+CodeAutoSpy/
+│
+├── backend/
+│   ├── src/
+│   │   ├── agents/
+│   │   │   ├── scout.js
+│   │   │   ├── retriever.js
+│   │   │   ├── surgeon.js
+│   │   │   └── operator.js
+│   │   │
+│   │   ├── config/
+│   │   ├── queue/
+│   │   ├── webhooks/
+│   │   ├── notifications/
+│   │   ├── utils/
+│   │   └── server.js
+│   │
+│   └── prisma/
+│       └── schema.prisma
+│
+├── frontend/
+│   └── src/
+│       ├── components/
+│       ├── pages/
+│       └── App.jsx
+│
+├── docker-compose.yml
+├── package.json
+└── README.md
+
+Directory structure is illustrative; adjust it to match the current repository.
+
+---
+
+🚀 Getting Started
+
+Prerequisites
 
 - Node.js 18+
-- Docker & Docker Compose
-- GitHub Personal Access Token (with repo permissions)
-- Google Gemini API Key ([Get one here](https://aistudio.google.com/apikey))
+- Docker and Docker Compose
+- PostgreSQL with pgvector
+- Redis
+- GitHub Personal Access Token
+- Google Gemini API Key or configured Ollama model
 
-### 1. Clone and Install
+Installation
 
-```bash
 git clone https://github.com/hariharan-r06/CodeAutoSpy.git
+
 cd CodeAutoSpy
+
 npm install
-```
 
-### 2. Configure Environment
+Environment Configuration
 
-Create a `.env` file with:
+Create a ".env" file:
 
-```env
-# GitHub Configuration
-GITHUB_TOKEN=ghp_your_github_personal_access_token
-GITHUB_WEBHOOK_SECRET=your_webhook_secret_here
+PORT=3000
 
-# Gemini AI Configuration
+GITHUB_TOKEN=your_github_token
+GITHUB_WEBHOOK_SECRET=your_webhook_secret
+
 GEMINI_API_KEY=your_gemini_api_key
 
-# Database
-DATABASE_URL=postgresql://postgres:password@localhost:5432/codeautopsy
+DATABASE_URL=your_postgresql_connection_string
 
-# Redis
 REDIS_URL=redis://localhost:6379
 
-# Notifications (Optional)
-DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+OLLAMA_BASE_URL=http://localhost:11434
 
-# Server
-PORT=3000
-```
+DISCORD_WEBHOOK_URL=your_discord_webhook_url
 
-### 3. Start Services
+Configure only the environment variables required by your current implementation.
 
-```bash
-# Start PostgreSQL and Redis
-docker-compose up -d db redis
+Start Services
 
-# Initialize database
-npm run db:push
-npm run db:generate
-
-# Start the server
-npm run dev
-```
-
-### 4. Expose Webhook (Local Development)
-
-```bash
-# Using ngrok
-ngrok http 3000
-
-# Your webhook URL: https://<ngrok-id>.ngrok-free.app/webhooks/github
-```
-
-### 5. Configure GitHub Webhook
-
-1. Go to your repository → **Settings** → **Webhooks**
-2. Click **Add webhook**
-3. Configure:
-   - **Payload URL**: `https://<your-ngrok-url>/webhooks/github`
-   - **Content type**: `application/json`
-   - **Secret**: Same as `GITHUB_WEBHOOK_SECRET` in `.env`
-   - **Events**: Select **"Workflow jobs"**
-4. Click **Add webhook**
-
-### 6. Test It!
-
-Push code with a syntax error to your repo and watch CodeAutoSpy create a fix PR! 🎉
-
----
-
-## ⚙️ Configuration
-
-### Environment Variables
-
-| Variable | Required | Default | Description |
-|----------|----------|---------|-------------|
-| `GITHUB_TOKEN` | ✅ | - | GitHub PAT with repo access |
-| `GEMINI_API_KEY` | ✅ | - | Google Gemini API key |
-| `DATABASE_URL` | ✅ | - | PostgreSQL connection string |
-| `REDIS_URL` | ✅ | - | Redis connection URL |
-| `GITHUB_WEBHOOK_SECRET` | ✅ | - | Webhook signature secret |
-| `DISCORD_WEBHOOK_URL` | ❌ | - | Discord notifications |
-| `SLACK_WEBHOOK_URL` | ❌ | - | Slack notifications |
-| `PORT` | ❌ | 3000 | Server port |
-| `MIN_CONFIDENCE_FOR_PR` | ❌ | 0.7 | Minimum confidence for auto-PR |
-| `MAX_FIX_ATTEMPTS_PER_HOUR` | ❌ | 5 | Rate limit per repo |
-
----
-
-## 🔄 How It Works
-
-### Flow Diagram
-
-```
-1. Developer pushes code with error
-        ↓
-2. GitHub Actions runs and FAILS
-        ↓
-3. GitHub sends webhook to CodeAutoSpy
-        ↓
-4. Scout Agent analyzes build logs
-   → Identifies: file, line number, error type
-        ↓
-5. Retriever Agent fetches source code
-   → Gets file content from GitHub
-        ↓
-6. Surgeon Agent generates fix
-   → Uses Gemini AI to create minimal fix
-        ↓
-7. Operator Agent creates PR
-   → Branches, commits, and opens PR
-        ↓
-8. Notification sent to Discord/Slack
-        ↓
-9. Developer reviews and merges PR ✅
-```
-
-### Example Scenario
-
-**Input (Broken Code):**
-```javascript
-const About = ( => {  // Missing closing parenthesis
-  return <div>About</div>
-}
-```
-
-**Output (Fixed Code):**
-```javascript
-const About = () => {  // Fixed!
-  return <div>About</div>
-}
-```
-
-**Result:** PR #1 created with title "[CodeAutopsy] Fix Error in src/pages/About.jsx"
-
----
-
-## 📊 API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Service info and status |
-| `/webhooks/github` | POST | GitHub webhook receiver |
-| `/webhooks/health` | GET | Health check |
-| `/webhooks/status` | GET | Queue and event statistics |
-
----
-
-## 🌐 Supported Languages
-
-| Language | Error Types Supported |
-|----------|----------------------|
-| **JavaScript/TypeScript** | SyntaxError, ReferenceError, TypeError, Import errors |
-| **Python** | SyntaxError, IndentationError, ImportError, ModuleNotFoundError |
-| **Java** | Compilation errors, ClassNotFoundException |
-| **C/C++** | Compilation errors, linker errors |
-| **Go** | Compilation errors, undefined identifiers |
-| **Rust** | Compiler errors (E0425, E0308, etc.) |
-| **Docker** | COPY failed, RUN failed, build errors |
-
----
-
-## 🛡️ Safety Features
-
-### Confidence Scoring
-- Each fix gets a confidence score (0-1)
-- **Auto-PR**: confidence ≥ 0.7
-- **Create Issue**: confidence ≥ 0.5
-- **Skip**: confidence < 0.5
-
-### Rate Limiting
-- Maximum 5 fix attempts per repository per hour
-- Prevents infinite fix loops
-
-### Protected Paths
-Never modifies:
-- `.env` files
-- `package-lock.json`, `yarn.lock`
-- `.github/workflows/` files
-- `config/` and `secrets/` directories
-
----
-
-## 📁 Project Structure
-
-```
-CodeAutoSpy/
-├── src/
-│   ├── agents/               # AI Agents
-│   │   ├── scout.js          # Log analysis
-│   │   ├── retriever.js      # Code fetching
-│   │   ├── surgeon.js        # Fix generation
-│   │   └── operator.js       # PR creation
-│   ├── config/               # Configuration
-│   │   ├── database.js       # Prisma client
-│   │   ├── gemini.js         # Gemini AI setup
-│   │   └── github.js         # GitHub API (Octokit)
-│   ├── prompts/              # AI Prompts
-│   │   ├── scout-prompt.js
-│   │   └── surgeon-prompt.js
-│   ├── queue/
-│   │   └── fix-queue.js      # Bull job queue
-│   ├── webhooks/
-│   │   └── github-listener.js
-│   ├── notifications/
-│   │   └── discord.js
-│   ├── utils/
-│   │   ├── error-parser.js
-│   │   ├── language-detector.js
-│   │   └── logger.js
-│   └── server.js             # Main Express server
-├── prisma/
-│   └── schema.prisma         # Database schema
-├── docker-compose.yml
-├── .env
-└── package.json
-```
-
----
-
-## 🐳 Docker Deployment
-
-```bash
-# Start all services
 docker-compose up -d
 
-# View logs
-docker-compose logs -f app
-
-# Stop services
-docker-compose down
-```
+Initialize the database and start the application using the scripts configured in your package.json.
 
 ---
 
-## 📝 License
+🔗 Links
 
-MIT License - see [LICENSE](LICENSE) for details.
+- GitHub Repository: https://github.com/hariharan-r06/CodeAutoSpy
+- Developer GitHub: https://github.com/hariharan-r06
 
 ---
 
-<div align="center">
+<div align="center">Built with ❤️ by Hariharan R
 
-**Built with ❤️ by Hariharan R**
-
-[Report Bug](https://github.com/hariharan-r06/CodeAutoSpy/issues) · [Request Feature](https://github.com/hariharan-r06/CodeAutoSpy/issues)
+CodeAutoSpy – Making CI/CD pipelines smarter through AI-powered automation.
 
 </div>
